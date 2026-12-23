@@ -76,6 +76,47 @@ client.extract_memories(
 - `get_intent(project_id)`, Read the project intent document
 - `set_intent(project_id, content, changed_by=)`, Write the project intent document
 
+## Ai Wearables
+
+Building glasses, a pin, a pendant or a watch? CogmemAi gives it a memory, free to start. Your device or its companion app sends what it hears as text. CogmemAi keeps the commitments, appointments, people and preferences, drops the small talk, and answers when the wearer asks.
+
+The wearable endpoint is called over REST; this SDK does not wrap it yet.
+
+```python
+import requests
+
+API = "https://hifriendbot.com/wp-json/hifriendbot/v1/cogmemai"
+HEADERS = {"Authorization": "Bearer cm_your_api_key_here"}
+
+
+def call(path, body):
+    res = requests.post(f"{API}/{path}", json=body, headers=HEADERS, timeout=30)
+    res.raise_for_status()
+    return res.json()
+
+
+# 1. Send what the device heard
+saved = call("wearable/ingest", {
+    "device_id": "glasses-0042",
+    "wearer_only": True,
+    "segments": [{"speaker": "wearer", "text": "Dentist with Dr. Okafor is Thursday at 2:30."}],
+})
+
+# 2. When the wearer asks, recall the answer
+answer = call("recall", {
+    "query": "when is my dentist appointment",
+    "project_id": saved["project_id"],
+    "scope": "project",
+    "limit": 3,
+})
+```
+
+- **Free plan:** 500 memories, 500 extractions a month and 5 projects, no card required. Each device uses one project, and each request uses 1 to 3 extractions depending on its length.
+- **Where it runs:** in the cloud. The device or its app needs an internet connection; nothing is installed on the wearable.
+- **Bystanders:** set `wearer_only` to `true` and speech from other people is dropped before processing.
+
+Full guide: [Memory for Ai Wearables](https://hifriendbot.com/memory-for-wearables/) · [API reference](https://hifriendbot.com/developer/api/)
+
 ## Error Handling
 
 ```python
